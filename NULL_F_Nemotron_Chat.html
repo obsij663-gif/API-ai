@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<title>NULL-F // Nemotron AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#10141c;--panel2:#151b25;--line:#252d3a;--text:#e8edf5;--muted:#8793a5;--green:#8cffb0;--cyan:#78d9ff;--red:#ff7474}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#142b2b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}
+.app{min-height:100vh;display:grid;grid-template-columns:290px 1fr;max-width:1600px;margin:auto}
+.sidebar{border-right:1px solid var(--line);background:#0b0e14;padding:20px;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 0 16px;border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border:1px solid #47745b;color:var(--green);display:grid;place-items:center;font-weight:900;letter-spacing:-2px;background:#102019;box-shadow:0 0 25px #67ff9b18}
+.brand strong{letter-spacing:2px;font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}
+.section-label{font-size:10px;color:#667487;letter-spacing:2px;text-transform:uppercase;margin:4px 0}
+.side-btn,.new-chat{width:100%;text-align:left;background:transparent;border:1px solid var(--line);padding:11px 12px;border-radius:8px;color:#cbd4e1}
+.side-btn:hover,.new-chat:hover{border-color:#547d66;background:#111a17}
+.new-chat{background:#122019;border-color:#345d43;color:var(--green);font-weight:650}
+.settings{display:grid;gap:9px}.field{display:grid;gap:6px}.field label{font-size:11px;color:#9aa7b8;letter-spacing:.5px}
+input,textarea,select{width:100%;background:#090d13;border:1px solid #2a3442;border-radius:7px;padding:10px 11px;color:var(--text);outline:none}
+input:focus,textarea:focus,select:focus{border-color:#6acb91;box-shadow:0 0 0 2px #6acb911c}
+input::placeholder,textarea::placeholder{color:#5d6878}
+.inline{display:flex;gap:7px}.inline>*{min-width:0}
+.small-btn{background:#19212b;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:12px}
+.small-btn:hover{border-color:#658c75}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;padding:10px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:#657184}.dot.ok{background:var(--green);box-shadow:0 0 10px #8cffb0}.dot.bad{background:var(--red)}
+.note{font-size:11px;color:#778395;line-height:1.45}
+.main{min-width:0;display:flex;flex-direction:column;height:100vh;height:100dvh}
+.topbar{height:65px;flex-shrink:0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;background:#0b0e14cc}
+.model-title{font-size:13px;font-weight:700;letter-spacing:.4px}.model-sub{font-size:10px;color:var(--muted)}
+.top-actions{display:flex;gap:8px}
+.chat{flex:1;overflow:auto;padding:28px max(20px,calc((100% - 850px)/2));scroll-behavior:smooth}
+.welcome{max-width:650px;margin:9vh auto 0;text-align:center}
+.welcome-mark{width:64px;height:64px;margin:0 auto 18px;border:1px solid #345d43;background:#102019;color:var(--green);display:grid;place-items:center;font-size:23px;font-weight:900;box-shadow:0 0 50px #8cffb015}
+.welcome h1{font-size:clamp(25px,4vw,38px);letter-spacing:-1.3px;margin:0 0 10px}.welcome h1 span{color:var(--green)}
+.welcome p{color:var(--muted);max-width:480px;margin:0 auto 25px}
+.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;text-align:left}
+.suggestion{border:1px solid var(--line);border-radius:9px;background:#10151d;padding:13px;color:#c4cfdd;font-size:12px}
+.suggestion:hover{border-color:#52765f;background:#121d18}
+.message{display:flex;gap:12px;margin:0 auto 25px;max-width:850px;align-items:flex-start}
+.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;background:#1a2530;color:var(--cyan);border:1px solid #344353}
+.message.assistant .avatar{background:#102019;color:var(--green);border-color:#345d43}
+.bubble{min-width:0;flex:1;padding:2px 0;color:#dce4ef;overflow-wrap:anywhere}
+.msg-head{font-size:11px;color:#8190a3;margin:0 0 7px;letter-spacing:.5px}
+.msg-content{white-space:pre-wrap;line-height:1.7}
+.msg-content p{margin:0 0 12px}.msg-content pre{white-space:pre-wrap;overflow:auto;background:#080c12;border:1px solid var(--line);padding:13px;border-radius:8px}
+.msg-content code{font-family:ui-monospace,monospace;color:#a8e8bd;background:#18231e;padding:2px 4px;border-radius:4px}
+.msg-content pre code{background:none;padding:0;color:#d7e4ef}
+.msg-content ul{padding-left:22px}.msg-content a{color:var(--cyan)}
+.msg-tools{display:flex;gap:7px;margin-top:8px}.msg-tools button{border:0;background:transparent;color:#738196;font-size:11px;padding:3px 0}.msg-tools button:hover{color:var(--green)}
+.typing{color:var(--green);font-size:12px}
+.composer-wrap{flex-shrink:0;padding:12px 20px max(15px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#090b10 20%)}
+.composer{max-width:850px;margin:auto;border:1px solid #34404e;background:#10151d;border-radius:12px;padding:10px;box-shadow:0 10px 40px #0005}
+.composer textarea{border:0;background:transparent;resize:none;min-height:48px;max-height:180px;padding:8px;box-shadow:none}
+.composer textarea:focus{box-shadow:none}
+.compose-bottom{display:flex;align-items:center;justify-content:space-between;padding:4px 5px 0}
+.hint{font-size:10px;color:#697789}
+.send{background:var(--green);color:#07120b;border:0;border-radius:8px;padding:9px 16px;font-weight:800}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.error{max-width:850px;margin:0 auto 10px;color:#ff9b9b;font-size:12px;white-space:pre-wrap}
+.hidden{display:none!important}
+@media(max-width:760px){.app{display:block}.sidebar{display:none}.main{height:100vh;height:100dvh}.topbar{padding:0 14px}.chat{padding:20px 14px}.composer-wrap{padding-left:10px;padding-right:10px}.welcome{margin-top:7vh}.suggestions{grid-template-columns:1fr}.top-actions .small-btn{padding:7px}.model-title{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">N/F</div><div><strong>NULL-F</strong><small>NEURAL INTERFACE // 01</small></div></div>
+ <button class="new-chat" id="newChat">＋ Новый диалог</button>
+ <div>
+  <div class="section-label">Подключение API</div>
+  <div class="settings">
+   <div class="field"><label for="apiKey">API KEY</label><div class="inline"><input id="apiKey" type="password" placeholder="Вставь свой ключ…" autocomplete="off" spellcheck="false"><button class="small-btn" id="toggleKey" title="Показать/скрыть">◉</button></div></div>
+   <div class="field"><label for="baseUrl">API BASE URL</label><input id="baseUrl" value="https://openrouter.ai/api/v1" spellcheck="false"></div>
+   <div class="field"><label for="model">MODEL ID</label><input id="model" value="nvidia/nemotron-3-ultra-550b-a55b:free" spellcheck="false"></div>
+   <div class="inline"><button class="small-btn" id="testApi" style="flex:1">Проверить API</button><button class="small-btn" id="forgetKey">Очистить ключ</button></div>
+  </div>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">API не проверен</span></div>
+ </div>
+ <div>
+  <div class="section-label">Параметры генерации</div>
+  <div class="settings">
+   <div class="field"><label for="temperature">TEMPERATURE <span id="tempVal">0.7</span></label><input id="temperature" type="range" min="0" max="2" step="0.1" value="0.7"></div>
+   <div class="field"><label for="maxTokens">MAX TOKENS</label><input id="maxTokens" type="number" min="64" max="65536" value="2048"></div>
+   <div class="field"><label for="systemPrompt">SYSTEM PROMPT</label><textarea id="systemPrompt" rows="3">Ты полезный, точный и дружелюбный ИИ-ассистент. Отвечай на языке пользователя. Если не уверен — честно скажи об этом.</textarea></div>
+  </div>
+ </div>
+ <div style="margin-top:auto">
+  <div class="section-label">Инструменты</div>
+  <div class="settings">
+   <button class="side-btn" id="exportChat">⇩ Экспорт переписки (.txt)</button>
+   <button class="side-btn" id="clearChat">⌫ Очистить сообщения</button>
+  </div>
+  <p class="note">Ключ хранится только в памяти этой вкладки и не записывается в файл. Не вставляй ключ в публичные чаты и не публикуй этот HTML с ключом внутри.</p>
+  <p class="note">NULL-F CLIENT // OpenRouter-compatible API</p>
+ </div>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <div><div class="model-title">NEMOTRON <span style="color:var(--green)">3 ULTRA</span></div><div class="model-sub">FREE INFERENCE · OPENROUTER API</div></div>
+  <div class="top-actions"><button class="small-btn" id="mobileSettings">⚙ Настройки</button><button class="small-btn" id="topNew">＋ Новый чат</button></div>
+ </header>
+ <section class="chat" id="chat" aria-live="polite">
+  <div class="welcome" id="welcome">
+   <div class="welcome-mark">N</div>
+   <h1>Think beyond<br><span>the ordinary.</span></h1>
+   <p>Локальный интерфейс для общения с NVIDIA Nemotron 3 Ultra. Добавь API-ключ, чтобы начать диалог.</p>
+   <div class="suggestions">
+    <button class="suggestion">Объясни, как работает искусственный интеллект простыми словами.</button>
+    <button class="suggestion">Помоги найти и исправить баг в моём коде.</button>
+    <button class="suggestion">Составь план изучения Python с нуля.</button>
+    <button class="suggestion">Придумай архитектуру небольшого приложения.</button>
+   </div>
+  </div>
+ </section>
+ <div class="error hidden" id="errorBox"></div>
+ <footer class="composer-wrap">
+  <div class="composer">
+   <textarea id="userInput" rows="1" placeholder="Напиши сообщение Nemotron…" aria-label="Сообщение"></textarea>
+   <div class="compose-bottom"><span class="hint">ENTER — отправить · SHIFT + ENTER — новая строка</span><button class="send" id="sendBtn">Отправить ↑</button></div>
+  </div>
+ </footer>
+</main>
+</div>
+<script>
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const state = {messages:[], busy:false, controller:null, apiKey:''};
+ const chat = $('chat');
+ const welcome = $('welcome');
+ const input = $('userInput');
+ const sendBtn = $('sendBtn');
+ const errorBox = $('errorBox');
+
+ function setStatus(kind,text){
+  $('statusDot').className='dot'+(kind==='ok'?' ok':kind==='bad'?' bad':'');
+  $('statusText').textContent=text;
+ }
+ function showError(text){errorBox.textContent=text;errorBox.classList.remove('hidden')}
+ function hideError(){errorBox.textContent='';errorBox.classList.add('hidden')}
+ function scrollBottom(){chat.scrollTop=chat.scrollHeight}
+ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ // Minimal safe Markdown renderer: HTML is escaped before formatting.
+ function markdown(src){
+  let s=escapeHtml(src);
+  const blocks=[];
+  s=s.replace(/```([\w+-]*)\n?([\s\S]*?)```/g,(_,lang,code)=>{
+   const token='@@CODE'+blocks.length+'@@';
+   blocks.push('<pre><code>'+code.replace(/\n$/,'')+'</code></pre>');
+   return token;
+  });
+  s=s.replace(/`([^`\n]+)`/g,'<code>$1</code>')
+   .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+   .replace(/\*(.+?)\*/g,'<em>$1</em>')
+   .replace(/^### (.+)$/gm,'<strong>$1</strong>')
+   .replace(/^## (.+)$/gm,'<strong>$1</strong>')
+   .replace(/^# (.+)$/gm,'<strong>$1</strong>')
+   .replace(/^\s*[-*] (.+)$/gm,'• $1');
+  s=s.split('\n\n').map(p=>p.startsWith('@@CODE')?p:'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
+  return s.replace(/@@CODE(\d+)@@/g,(_,i)=>blocks[Number(i)]);
+ }
+ function addMessage(role,content){
+  welcome.classList.add('hidden');
+  const wrap=document.createElement('article');
+  wrap.className='message '+role;
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=role==='user'?'YOU':'N';
+  const bubble=document.createElement('div');bubble.className='bubble';
+  const head=document.createElement('div');head.className='msg-head';head.textContent=role==='user'?'YOU':'NEMOTRON 3 ULTRA';
+  const body=document.createElement('div');body.className='msg-content';body.innerHTML=markdown(content);
+  bubble.append(head,body);
+  if(role==='assistant'){
+   const tools=document.createElement('div');tools.className='msg-tools';
+   const copy=document.createElement('button');copy.textContent='Копировать ответ';
+   copy.addEventListener('click',()=>navigator.clipboard?.writeText(content).then(()=>{copy.textContent='Скопировано ✓';setTimeout(()=>copy.textContent='Копировать ответ',1300)}).catch(()=>{}));
+   tools.append(copy);bubble.append(tools);
+  }
+  wrap.append(avatar,bubble);chat.append(wrap);scrollBottom();return body;
+ }
+ function resetChat(){
+  if(state.busy) return;
+  state.messages=[];chat.innerHTML='';chat.append(welcome);welcome.classList.remove('hidden');hideError();
+ }
+ function apiUrl(){
+  let base=$('baseUrl').value.trim().replace(/\/+$/,'');
+  if(!/^https:\/\/|^http:\/\/localhost|^http:\/\/127\.0\.0\.1/.test(base)) throw new Error('API URL должен начинаться с https:// (локальный localhost допускается).');
+  return base+'/chat/completions';
+ }
+ function apiError(data,status){
+  const msg=data?.error?.message||data?.message||data?.detail||'Неизвестная ошибка API';
+  return `HTTP ${status}: ${msg}`;
+ }
+ async function request(messages,stream=false,signal){
+  const key=$('apiKey').value.trim();
+  if(!key) throw new Error('Сначала вставь API-ключ в настройках слева.');
+  const model=$('model').value.trim();
+  if(!model) throw new Error('Укажи MODEL ID.');
+  const max=Math.max(64,Math.min(65536,Number($('maxTokens').value)||2048));
+  const body={model,messages,temperature:Number($('temperature').value),max_tokens:max,stream};
+  const response=await fetch(apiUrl(),{
+   method:'POST',signal,
+   headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','HTTP-Referer':location.origin==='null'?'https://localhost':location.origin,'X-OpenRouter-Title':'NULL-F Nemotron Client'},
+   body:JSON.stringify(body)
+  });
+  if(!response.ok){
+   let data={};try{data=await response.json()}catch{}
+   throw new Error(apiError(data,response.status));
+  }
+  return response;
+ }
+ async function testApi(){
+  hideError();setStatus('','Проверяю…');
+  try{
+   const response=await request([{role:'user',content:'Reply with exactly: API connection successful.'}],false);
+   const data=await response.json();
+   if(!data.choices?.[0]?.message) throw new Error('API ответил, но структура ответа неожиданная.');
+   setStatus('ok','API подключён');
+  }catch(e){setStatus('bad','Ошибка подключения');showError(e.message+(e.message.includes('Failed to fetch')?'\nВозможная причина: CORS, сеть или неверный API endpoint. Попробуй открыть файл в другом браузере либо использовать локальный сервер.':''));}
+ }
+ async function streamResponse(messages,bodyEl,signal){
+  const response=await request(messages,true,signal);
+  if(!response.body) throw new Error('Браузер не поддерживает потоковое чтение ответа.');
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  let buffer='',answer='',done=false;
+  while(!done){
+   const {value,done:ended}=await reader.read();done=ended;
+   buffer+=decoder.decode(value||new Uint8Array(),{stream:!done});
+   const lines=buffer.split('\n');buffer=lines.pop()||'';
+   for(let line of lines){
+    line=line.trim();if(!line.startsWith('data:'))continue;
+    const raw=line.slice(5).trim();if(!raw||raw==='[DONE]')continue;
+    let data;try{data=JSON.parse(raw)}catch{continue}
+    if(data.error)throw new Error(data.error.message||'Ошибка потокового ответа');
+    const delta=data.choices?.[0]?.delta;
+    if(typeof delta?.content==='string')answer+=delta.content;
+    else if(Array.isArray(delta?.content)) answer+=delta.content.map(x=>x.text||'').join('');
+    bodyEl.innerHTML=markdown(answer);scrollBottom();
+   }
+  }
+  if(!answer) throw new Error('Модель вернула пустой ответ. Попробуй отправить запрос ещё раз.');
+  return answer;
+ }
+ async function sendMessage(text){
+  text=text.trim();if(!text||state.busy)return;
+  hideError();
+  const key=$('apiKey').value.trim();if(!key){showError('Вставь API-ключ в панели настроек, затем отправь сообщение.');return;}
+  const userMsg={role:'user',content:text};state.messages.push(userMsg);addMessage('user',text);
+  input.value='';resizeInput();state.busy=true;sendBtn.textContent='Остановить ■';sendBtn.disabled=false;
+  const body=addMessage('assistant','');
+  body.innerHTML='<span class="typing">Nemotron генерирует ответ…</span>';
+  const system=$('systemPrompt').value.trim();
+  const messages=(system?[{role:'system',content:system}]:[]).concat(state.messages);
+  const controller=new AbortController();state.controller=controller;
+  try{
+   const answer=await streamResponse(messages,body,controller.signal);
+   state.messages.push({role:'assistant',content:answer});
+   setStatus('ok','Ответ получен');
+  }catch(e){
+   if(e.name==='AbortError'){body.textContent='Генерация остановлена.';}
+   else{body.textContent='Не удалось получить ответ.';showError(e.message);setStatus('bad','Ошибка запроса');}
+   // Do not keep an unanswered user turn in the API context after a failed request.
+   if(state.messages[state.messages.length-1]===userMsg)state.messages.pop();
+  }finally{
+   state.busy=false;state.controller=null;sendBtn.textContent='Отправить ↑';sendBtn.disabled=false;input.focus();
+  }
+ }
+ function resizeInput(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px';}
+ function exportChat(){
+  if(!state.messages.length){showError('Пока нечего экспортировать.');return;}
+  const text=state.messages.map(m=>(m.role==='user'?'YOU':'NEMOTRON')+'\n'+m.content).join('\n\n--------------------\n\n');
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='null-f-chat-'+new Date().toISOString().slice(0,10)+'.txt';a.click();URL.revokeObjectURL(url);
+ }
+ $('toggleKey').addEventListener('click',()=>{$('apiKey').type=$('apiKey').type==='password'?'text':'password';});
+ $('forgetKey').addEventListener('click',()=>{$('apiKey').value='';setStatus('','Ключ очищен');});
+ $('testApi').addEventListener('click',testApi);
+ $('newChat').addEventListener('click',resetChat);$('topNew').addEventListener('click',resetChat);
+ $('clearChat').addEventListener('click',resetChat);$('exportChat').addEventListener('click',exportChat);
+ $('temperature').addEventListener('input',e=>$('tempVal').textContent=e.target.value);
+ $('mobileSettings').addEventListener('click',()=>alert('На телефоне открой файл на более широком экране или включи режим «Версия для ПК», чтобы увидеть панель настроек. На мобильном интерфейсе поле API-ключа можно использовать после открытия панели в десктопном режиме.'));
+ sendBtn.addEventListener('click',()=>{
+  if(state.busy){state.controller?.abort();return;}
+  sendMessage(input.value);
+ });
+ input.addEventListener('input',resizeInput);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendBtn.click();}});
+ document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent;resizeInput();input.focus();}));
+})();
+</script>
+</body>
+</html>
